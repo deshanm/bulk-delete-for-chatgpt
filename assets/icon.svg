@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C7CFA"/><stop offset="1" stop-color="#364FC7"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- the stack: another chat behind -->
+  <rect x="42" y="22" width="64" height="50" rx="14" fill="#fff" fill-opacity=".38"/>
+  <!-- front chat bubble -->
+  <path d="M38 38h48a16 16 0 0 1 16 16v28a16 16 0 0 1-16 16H52l-18 14v-14.6A16 16 0 0 1 22 82V54a16 16 0 0 1 16-16z" fill="#fff"/>
+  <!-- trash can -->
+  <g fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 55h34"/><path d="M56 55v-4h14v4"/>
+    <path d="M50 61l2.5 22h21L76 61"/>
+  </g>
+</svg>

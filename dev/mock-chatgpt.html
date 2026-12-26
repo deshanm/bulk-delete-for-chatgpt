@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Synthetic ChatGPT-like page for testing cleaner.js. Not the real site. -->
+<html class="light"><head><meta charset="utf-8"><title>Mock ChatGPT</title>
+<style>
+body{margin:0;font:14px system-ui;display:flex;height:100vh;background:#fff;color:#1f1f1f} html.dark body{background:#181818;color:#eee}
+nav{width:260px;box-sizing:border-box;border-right:1px solid #8883;background:#8881;display:flex;flex-direction:column}
+#scroll{overflow:auto;flex:1;padding:8px} .item{position:relative;display:flex}
+.item a{color:inherit;text-decoration:none;flex:1;min-width:0;padding:8px 10px;border-radius:9px;display:flex;justify-content:space-between}
+.item a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .item a:hover{background:#8882}
+.item button{border:0;background:none;color:inherit;opacity:.5;padding:0 6px} .item button::after{content:"…"} #account{padding:14px 18px;border-top:1px solid #8883;opacity:.7}
+main{flex:1;padding:20px} [role=menu]{position:fixed;background:#fff;color:#222;border:1px solid #999;padding:4px;display:grid}
+[role=dialog]{position:fixed;inset:30% 35%;background:#fff;color:#222;border:1px solid #333;padding:20px}
+</style></head><body>
+<button data-testid="open-sidebar-button" aria-label="Open sidebar" style="position:fixed;left:8px;top:8px;display:none" onclick="document.querySelector('nav').style.display='';this.style.display='none'">☰</button>
+<nav><div id="scroll"><div id="list"></div><div id="sentinel" style="height:1px"></div></div><div id="account">Your account</div></nav>
+<main><h1>Mock conversation</h1><p>Body text with <a href="/c/00000000-0000-4000-8000-000000000000">a link inside main</a>.</p></main>
+<script>
+const words=window.MOCK_TITLES||['Trip to Lisbon','Fix React bug','Recipe: lentil soup','Trip budget sheet','SQL window functions','Birthday ideas','Broken confirm','Cover letter draft','Trip packing list','Tax questions'];
+let n=0; const TOTAL=window.MOCK_TOTAL||65;
+const uuid=i=>`${String(i).padStart(8,'0')}-0000-4000-8000-${String(i).padStart(12,'0')}`;
+function add(k){for(let j=0;j<k&&n<TOTAL;j++,n++){const t=window.MOCK_TITLES?words[n%words.length]:`${words[n%words.length]} ${n}`;const d=document.createElement('div');d.className='item';
+ d.innerHTML=`<a href="${n===5?'/g/g-abc123-trip-helper':''}/c/${uuid(n+1)}"><span></span></a><button aria-haspopup="menu" aria-label="Open conversation options"></button>`;d.querySelector('span').textContent=t;
+ const btn=d.querySelector('button');btn.onclick=e=>{e.preventDefault();e.stopPropagation();openMenu(d,d.querySelector('span').textContent,btn)};
+ d.querySelector('a').addEventListener('click',e=>{e.preventDefault();window.navigated=(window.navigated||0)+1});
+ if(n%3===0)d.querySelector('a').append(btn); // some layouts keep "…" inside the link
+ if(n%4===0)btn.style.visibility='hidden'; // like a "…" shown only on CSS hover
+ if(n%2){btn.remove();d.addEventListener('mouseenter',()=>{if(!d.contains(btn))d.append(btn)})}
+ document.getElementById('list').append(d);}}
+add(20);
+if(!window.MOCK_TITLES){const d=document.createElement('div');d.className='item';d.innerHTML='<a href="/g/g-p-6789abc/c/99999999-0000-4000-8000-999999999999">Project chat (must not be listed)</a>';document.getElementById('list').prepend(d);}
+new IntersectionObserver(es=>{if(es[0].isIntersecting)setTimeout(()=>add(20),300)},{root:document.getElementById('scroll')}).observe(document.getElementById('sentinel'));
+function closeAll(){document.querySelectorAll('[role=menu],[role=dialog]').forEach(e=>e.remove())}
+function openMenu(item,title,btn){closeAll();const m=document.createElement('div');m.setAttribute('role','menu');m.style.top=btn.getBoundingClientRect().top+'px';m.style.left='200px';
+ for(const l of ['Share','Rename','Archive','Delete']){const b=document.createElement('div');b.setAttribute('role','menuitem');b.textContent=l;if(l==='Delete')b.onclick=()=>{m.remove();confirmDel(item,title)};if(l==='Archive')b.onclick=()=>{m.remove();setTimeout(()=>item.remove(),200)};m.append(b)}document.body.append(m)}
+function confirmDel(item,title){const d=document.createElement('div');d.setAttribute('role','dialog');
+ const named=!title.startsWith('Broken')&&title!=='chat';
+ // Same parts as the real dialog on 2026-12-26: heading text twice, a "delete files" toggle, "Delete chat". Cover letters get the older "Delete" label.
+ d.innerHTML=`<h2>Delete chat?</h2><p>This will permanently delete <strong></strong>. This can’t be undone.</p><div>Delete chat?</div><button data-files></button><span>Also delete files uploaded or created in this chat</span><button data-cancel>Cancel</button><button data-del>${title.startsWith('Cover')?'Delete':'Delete chat'}</button><button data-close>Close dialog</button>`;
+ d.querySelector('[data-files]').onclick=()=>{window.filesToggled=true};d.querySelector('[data-close]').onclick=()=>d.remove();
+ d.querySelector('strong').textContent=['New chat','Blank name'].includes(title)?'':named?title:'this conversation'; // untitled chats get a blank
+ const c=d.querySelector('[data-cancel]'),del=d.querySelector('[data-del]');c.onclick=()=>d.remove();
+ del.onclick=()=>{d.remove();setTimeout(()=>item.remove(),200)};document.body.append(d)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+</script></body></html>
